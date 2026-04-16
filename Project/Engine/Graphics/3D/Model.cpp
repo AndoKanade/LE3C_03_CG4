@@ -36,6 +36,11 @@ void Model::Draw(){
 	commandList->SetGraphicsRootConstantBufferView(
 		0,materialResource->GetGPUVirtualAddress());
 
+
+	commandList->SetGraphicsRootConstantBufferView(
+		3,modelCommon_->GetLightResource()->GetGPUVirtualAddress());
+
+
 	// 3. テクスチャSRVをセット (RootParameter[2])
 	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandle =
 		SrvManager::GetInstance()->GetGPUDescriptorHandle(modelData.material.textureIndex);

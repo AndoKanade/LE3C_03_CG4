@@ -24,6 +24,8 @@ public:
 	// モデルの検索 (読み込み済みのモデルを取得)
 	Model* FindModel(const std::string& filePath);
 
+	void UpdateLightGui();
+
 private:
 	// ★削除: static ModelManager* instance; は不要です
 

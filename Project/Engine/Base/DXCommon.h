@@ -65,8 +65,7 @@ public:
 	// --- DXC (Shader Compiler) ---
 	ComPtr<IDxcUtils> dxcUtils = nullptr;
 	ComPtr<IDxcCompiler3> dxcCompiler = nullptr;
-	IDxcIncludeHandler* includeHandler = nullptr;
-
+	Microsoft::WRL::ComPtr<IDxcIncludeHandler> includeHandler;
 #pragma endregion
 
 #pragma region メンバ関数

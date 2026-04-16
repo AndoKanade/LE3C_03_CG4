@@ -177,7 +177,9 @@
     <ClInclude Include="Engine\Graphics\3D\Skybox.h">
       <Filter>ヘッダー ファイル\Engine\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Graphics\3D\SkyboxCommon.h" />
+    <ClInclude Include="Engine\Graphics\3D\SkyboxCommon.h">
+      <Filter>ヘッダー ファイル\Engine\Graphics</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Engine\Base\DXCommon.cpp">
@@ -264,7 +266,9 @@
     <ClCompile Include="Engine\Graphics\3D\Skybox.cpp">
       <Filter>ソース ファイル\Engine\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Graphics\3D\SkyboxCommon.cpp" />
+    <ClCompile Include="Engine\Graphics\3D\SkyboxCommon.cpp">
+      <Filter>ソース ファイル\Engine\Graphics</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="resource\MyGameEngine.rc">

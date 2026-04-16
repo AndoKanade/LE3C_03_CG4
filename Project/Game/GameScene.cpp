@@ -134,6 +134,7 @@ void GameScene::Update(){
 			}
 		}
 
+		ModelManager::GetInstance()->UpdateLightGui();
 		ImGui::End();
 	}
 #endif
