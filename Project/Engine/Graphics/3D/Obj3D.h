@@ -17,6 +17,7 @@ public:
 	struct TransformationMatrix{
 		Matrix4x4 WVP;
 		Matrix4x4 World;
+		Matrix4x4 WorldInverseTranspose;
 	};
 
 	// 定数バッファ用データ構造体 (平行光源)
