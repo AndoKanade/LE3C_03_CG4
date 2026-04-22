@@ -15,6 +15,16 @@ struct DirectionalLight
     float intensity;
 };
 
+// 点光源構造体を追加
+struct PointLight
+{
+    float32_t4 color;
+    float32_t3 position;
+    float intensity;
+    float radius;
+    float decay;
+};
+
 struct Camera
 {
     float32_t3 worldPosition;
@@ -28,7 +38,7 @@ struct PixelShaderOutput
 ConstantBuffer<Material> gMaterial : register(b0);
 ConstantBuffer<DirectionalLight> gDirectionalLight : register(b2);
 ConstantBuffer<Camera> gCamera : register(b3);
-
+ConstantBuffer<PointLight> gPointLight : register(b4); // b4に割り当て
 Texture2D<float32_t4> gTexture : register(t0);
 SamplerState gSampler : register(s0);
 
@@ -42,26 +52,39 @@ PixelShaderOutput main(VertexShaderOutput input)
     if (gMaterial.enableLighting != 0)
     {
         float32_t3 normal = normalize(input.normal);
+        float32_t3 toEye = normalize(gCamera.worldPosition - input.worldPosition);
 
-        // 拡散反射 (Half Lambert)
+        // --- DirectionalLight ---
         float NdotL = dot(normal, -gDirectionalLight.direction);
         float cos = pow(NdotL * 0.5f + 0.5f, 2.0f);
         float32_t3 diffuse = gMaterial.color.rgb * textureColor.rgb * gDirectionalLight.color.rgb * cos * gDirectionalLight.intensity;
 
-        // --- 鏡面反射 (Blinn-Phong 反射) 修正目印 ---
-        float32_t3 toEye = normalize(gCamera.worldPosition - input.worldPosition);
-        // ハーフベクトル：光源への方向と視線方向の中間ベクトル
         float32_t3 halfVector = normalize(-gDirectionalLight.direction + toEye);
-        // 法線とハーフベクトルの内積
         float NDotH = dot(normal, halfVector);
-        // 鏡面反射強度：内積の結果を反射強度(shininess)で累乗
         float specularPow = pow(saturate(NDotH), gMaterial.shininess);
-        
         float32_t3 specular = gDirectionalLight.color.rgb * gDirectionalLight.intensity * specularPow;
-        // ------------------------------------------
 
-        // 合成
-        output.color.rgb = diffuse + specular;
+        // --- PointLight (追加部分) ---
+        float32_t3 pointLightDirection = input.worldPosition - gPointLight.position;
+        float32_t distance = length(pointLightDirection); // 光源からの距離
+        float32_t3 factor = normalize(-pointLightDirection); // 方向ベクトル
+        
+        // 距離による減衰
+        float32_t attenuation = pow(saturate(1.0f - (distance / gPointLight.radius)), gPointLight.decay);
+
+        // 点光源の拡散反射
+        float pNdotL = dot(normal, factor);
+        float pCos = pow(pNdotL * 0.5f + 0.5f, 2.0f);
+        float32_t3 pDiffuse = gMaterial.color.rgb * textureColor.rgb * gPointLight.color.rgb * pCos * gPointLight.intensity * attenuation;
+
+        // 点光源の鏡面反射
+        float32_t3 pHalfVector = normalize(factor + toEye);
+        float pNDotH = dot(normal, pHalfVector);
+        float pSpecularPow = pow(saturate(pNDotH), gMaterial.shininess);
+        float32_t3 pSpecular = gPointLight.color.rgb * gPointLight.intensity * pSpecularPow * attenuation;
+
+        // すべての光を合成
+        output.color.rgb = diffuse + specular + pDiffuse + pSpecular;
         output.color.a = gMaterial.color.a * textureColor.a;
     }
     else
@@ -69,7 +92,8 @@ PixelShaderOutput main(VertexShaderOutput input)
         output.color = gMaterial.color * textureColor;
     }
 
-    if (textureColor.a <= 0.5f || textureColor.a == 0.0f || output.color.a == 0.0f)
+    // 透明度による破棄
+    if (textureColor.a <= 0.5f || output.color.a == 0.0f)
     {
         discard;
     }

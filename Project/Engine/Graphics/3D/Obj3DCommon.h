@@ -10,6 +10,15 @@ struct CameraForGPU{
     Vector3 worldPosition;
 };
 
+// HLSLの構造体と順番・型を完全に一致させる必要があります
+struct PointLight{
+    Vector4 color;     // float32_t4
+    Vector3 position;  // float32_t3
+    float intensity;   // float
+    float radius;      // float
+    float decay;       // float
+    float padding[2];  // 16バイトアライメントのためのパディング（必須）
+};
 
 // --- Obj3dCommonクラス ---
 class Obj3dCommon{
@@ -27,6 +36,7 @@ public:
     DXCommon* GetDxCommon() const{ return dxCommon_; }
     Camera* GetDefaultCamera() const{ return defaultCamera; }
     ID3D12Resource* GetLightResource() const{ return lightResource.Get(); }
+    PointLight* GetPointLightData(){ return pointLightData; }
 
 private:
     // 内部生成関数
@@ -49,4 +59,7 @@ private:
     // ライトリソース (b2用)
     Microsoft::WRL::ComPtr<ID3D12Resource> lightResource;
     DirectionalLight* lightData = nullptr;
+
+    Microsoft::WRL::ComPtr<ID3D12Resource> pointLightResource;
+    PointLight* pointLightData = nullptr;
 };

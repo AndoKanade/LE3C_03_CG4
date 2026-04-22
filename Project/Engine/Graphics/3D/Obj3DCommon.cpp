@@ -32,6 +32,19 @@ void Obj3dCommon::Initialize(DXCommon* dxcommon){
     lightData->color = {1.0f, 1.0f, 1.0f, 1.0f};
     lightData->direction = {0.0f, -1.0f, 0.0f};
     lightData->intensity = 1.0f;
+
+    pointLightResource = dxCommon_->CreateBufferResource(sizeof(PointLight));
+
+    // 2. Mapして、そのアドレスをメンバ変数の pointLightData に保存する！
+    // ここで代入していないと、GetPointLightData() が常に nullptr を返してしまいます
+    pointLightResource->Map(0,nullptr,reinterpret_cast<void**>(&pointLightData));
+
+    // 3. 初期値を設定しておく
+    pointLightData->color = {1.0f, 1.0f, 1.0f, 1.0f};
+    pointLightData->position = {0.0f, 2.0f, 0.0f};
+    pointLightData->intensity = 1.0f;
+    pointLightData->radius = 10.0f;
+    pointLightData->decay = 2.0f;
 }
 
 void Obj3dCommon::Draw(){
@@ -54,6 +67,10 @@ void Obj3dCommon::Draw(){
         }
         commandList->SetGraphicsRootConstantBufferView(4,cameraResource_->GetGPUVirtualAddress());
     }
+    // Obj3dCommon.cpp
+    if(pointLightResource){ // ← nullチェックを入れると安全
+        commandList->SetGraphicsRootConstantBufferView(5,pointLightResource->GetGPUVirtualAddress());
+    }
 }
 
 void Obj3dCommon::CreateRootSignature(){
@@ -66,8 +83,8 @@ void Obj3dCommon::CreateRootSignature(){
     descriptorRange[0].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
     descriptorRange[0].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
 
-    // ルートパラメータ設定
-    D3D12_ROOT_PARAMETER rootParameters[5] = {};
+    // ルートパラメータ設定：サイズを 5 から 6 に変更
+    D3D12_ROOT_PARAMETER rootParameters[6] = {};
     rootParameters[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;    // Material (b0)
     rootParameters[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
     rootParameters[0].Descriptor.ShaderRegister = 0;
@@ -89,6 +106,12 @@ void Obj3dCommon::CreateRootSignature(){
     rootParameters[4].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
     rootParameters[4].Descriptor.ShaderRegister = 3;
 
+    // --- 追加: PointLight (b4) ---
+    rootParameters[5].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+    rootParameters[5].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+    rootParameters[5].Descriptor.ShaderRegister = 4;
+    // ----------------------------
+
     // サンプラー設定
     D3D12_STATIC_SAMPLER_DESC staticSamplers[1] = {};
     staticSamplers[0].Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
@@ -104,7 +127,7 @@ void Obj3dCommon::CreateRootSignature(){
     D3D12_ROOT_SIGNATURE_DESC descriptionRootSignature{};
     descriptionRootSignature.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
     descriptionRootSignature.pParameters = rootParameters;
-    descriptionRootSignature.NumParameters = _countof(rootParameters);
+    descriptionRootSignature.NumParameters = _countof(rootParameters); // 自動的に 6 になる
     descriptionRootSignature.pStaticSamplers = staticSamplers;
     descriptionRootSignature.NumStaticSamplers = _countof(staticSamplers);
 
@@ -119,7 +142,6 @@ void Obj3dCommon::CreateRootSignature(){
     hr = dxCommon_->GetDevice()->CreateRootSignature(0,signatureBlob->GetBufferPointer(),signatureBlob->GetBufferSize(),IID_PPV_ARGS(&rootSignature));
     assert(SUCCEEDED(hr));
 }
-
 void Obj3dCommon::CreateGraphicsPipelineState(){
     HRESULT hr;
     CreateRootSignature();
