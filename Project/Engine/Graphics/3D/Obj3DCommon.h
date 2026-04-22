@@ -20,6 +20,18 @@ struct PointLight{
     float padding[2];  // 16バイトアライメントのためのパディング（必須）
 };
 
+struct SpotLight{
+    Vector4 color;             // 色 (RGBA)
+    Vector3 position;          // 光源の座標
+    float intensity;           // 輝度
+    Vector3 direction;         // ライトの向き
+    float distance;            // 最大距離
+    float cosAngle;            // 照らす範囲（角度の余弦）
+    float decay;               // 距離による減衰率
+    float cosFalloffStart;     // ぼかし開始角度の余弦
+    float padding[2];          // 16バイトアライメント用
+};
+
 // --- Obj3dCommonクラス ---
 class Obj3dCommon{
 public:
@@ -37,6 +49,7 @@ public:
     Camera* GetDefaultCamera() const{ return defaultCamera; }
     ID3D12Resource* GetLightResource() const{ return lightResource.Get(); }
     PointLight* GetPointLightData(){ return pointLightData; }
+	SpotLight* GetSpotLightData(){ return spotLightData; }
 
 private:
     // 内部生成関数
@@ -62,4 +75,7 @@ private:
 
     Microsoft::WRL::ComPtr<ID3D12Resource> pointLightResource;
     PointLight* pointLightData = nullptr;
+
+	Microsoft::WRL::ComPtr<ID3D12Resource> spotLightResource;
+	SpotLight* spotLightData = nullptr;
 };

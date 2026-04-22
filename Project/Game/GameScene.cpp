@@ -169,6 +169,30 @@ void GameScene::Update(){
 			ImGui::Text("PointLight Data is Null!");
 		}
 
+		// --- SpotLightの調整用GUI ---
+		SpotLight* sData = object3dCommon_->GetSpotLightData();
+		if(sData){	
+			ImGui::Separator();
+			ImGui::Text("Spot Light");
+			ImGui::ColorEdit4("Spot Color",&sData->color.x);
+			ImGui::DragFloat3("Spot Pos",&sData->position.x,0.1f);
+			ImGui::DragFloat3("Spot Dir",&sData->direction.x,0.01f);
+			ImGui::DragFloat("Spot Intensity",&sData->intensity,0.1f);
+			ImGui::DragFloat("Spot Distance",&sData->distance,0.1f);
+
+			// 角度（度数法）で入力させて内部でcosに変換する例
+// GameSceneのImGui部分
+			static float spotDegree = 30.0f;       // 外角（度数法）
+			static float spotDegreeStart = 20.0f;  // 内角（度数法）
+
+			ImGui::DragFloat("Spot Angle",&spotDegree,0.1f,0.0f,90.0f);
+			ImGui::DragFloat("Spot FalloffStart",&spotDegreeStart,0.1f,0.0f,90.0f);
+
+			// 構造体には cos に変換して入れる（これが重要！）
+			sData->cosAngle = cosf(spotDegree * 3.141592f / 180.0f);
+			sData->cosFalloffStart = cosf(spotDegreeStart * 3.141592f / 180.0f);
+		}
+
 		ModelManager::GetInstance()->UpdateLightGui();
 		ImGui::End();
 	}

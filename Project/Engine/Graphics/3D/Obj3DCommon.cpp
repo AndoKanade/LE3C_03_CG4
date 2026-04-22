@@ -45,6 +45,21 @@ void Obj3dCommon::Initialize(DXCommon* dxcommon){
     pointLightData->intensity = 1.0f;
     pointLightData->radius = 10.0f;
     pointLightData->decay = 2.0f;
+
+    spotLightResource = dxCommon_->CreateBufferResource(sizeof(SpotLight));
+
+    // 2. Mapして、そのアドレスをメンバ変数に保存
+    spotLightResource->Map(0,nullptr,reinterpret_cast<void**>(&spotLightData));
+
+    // 3. 初期値を設定 (とりあえず見える位置に置く)
+    spotLightData->color = {1.0f, 1.0f, 1.0f, 1.0f};      // 白色
+    spotLightData->position = {0.0f, 5.0f, 0.0f};        // 少し高い位置
+    spotLightData->intensity = 2.0f;                      // 輝度
+    spotLightData->direction = {0.0f, -1.0f, 0.0f};      // 真下を向く
+    spotLightData->distance = 20.0f;                      // 届く距離
+    spotLightData->decay = 2.0f;                          // 減衰率
+    spotLightData->cosAngle = cosf(30.0f * 3.141592f / 180.0f);        // 30度
+    spotLightData->cosFalloffStart = cosf(20.0f * 3.141592f / 180.0f); // 20度からボケ始める
 }
 
 void Obj3dCommon::Draw(){
@@ -71,6 +86,10 @@ void Obj3dCommon::Draw(){
     if(pointLightResource){ // ← nullチェックを入れると安全
         commandList->SetGraphicsRootConstantBufferView(5,pointLightResource->GetGPUVirtualAddress());
     }
+
+    if(spotLightResource){
+        commandList->SetGraphicsRootConstantBufferView(6,spotLightResource->GetGPUVirtualAddress());
+    }
 }
 
 void Obj3dCommon::CreateRootSignature(){
@@ -84,7 +103,7 @@ void Obj3dCommon::CreateRootSignature(){
     descriptorRange[0].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
 
     // ルートパラメータ設定：サイズを 5 から 6 に変更
-    D3D12_ROOT_PARAMETER rootParameters[6] = {};
+    D3D12_ROOT_PARAMETER rootParameters[7] = {};
     rootParameters[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;    // Material (b0)
     rootParameters[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
     rootParameters[0].Descriptor.ShaderRegister = 0;
@@ -111,6 +130,10 @@ void Obj3dCommon::CreateRootSignature(){
     rootParameters[5].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
     rootParameters[5].Descriptor.ShaderRegister = 4;
     // ----------------------------
+
+    rootParameters[6].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+    rootParameters[6].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+    rootParameters[6].Descriptor.ShaderRegister = 5; // register(b5)
 
     // サンプラー設定
     D3D12_STATIC_SAMPLER_DESC staticSamplers[1] = {};
