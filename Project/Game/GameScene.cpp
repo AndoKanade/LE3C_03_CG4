@@ -128,9 +128,20 @@ void GameScene::Update(){
 		if(sphereObj_){
 			ImGui::Separator();
 			ImGui::Text("Sphere Object");
+			Vector3 sPos = sphereObj_->GetTranslate();	
+			if(ImGui::DragFloat3("Sphere Pos",&sPos.x,0.1f)){
+				sphereObj_->SetTranslate(sPos);
+			}
+
 			Vector3 sRot = sphereObj_->GetRotate();
 			if(ImGui::DragFloat3("Sphere Rotate",&sRot.x,0.1f)){
 				sphereObj_->SetRotate(sRot);
+			}
+
+			// スケールの編集を追加
+			Vector3 sScale = sphereObj_->GetScale();
+			if(ImGui::DragFloat3("Sphere Scale",&sScale.x,0.1f)){
+				sphereObj_->SetScale(sScale);
 			}
 		}
 
